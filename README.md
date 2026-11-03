@@ -51,6 +51,46 @@ Press **Download PDF** in the top right corner. The file is named after you, rea
 - **Keep your PDF.** Clearing your browser data also deletes your draft. The PDF you download is your copy: upload it to Resumy again whenever you want to update it, and it comes back exactly as you left it, template and colors included. It holds only what it prints: hidden sections stay in your browser.
 - **Only anonymous counts.** Resumy counts visits, new resumes, uploads and downloads to know whether it's useful. It never sees what you write, and it doesn't count you at all if your browser asks sites not to track you.
 
+## How your PDF is made
+
+Resumy makes your PDF with XeLaTeX, a LaTeX engine that runs inside your browser, in the background so the page stays responsive. Your resume stays on your device the whole way: the engine and fonts come to you and are kept for next time.
+
+```mermaid
+flowchart TD
+    preview(["You open Preview"])
+    download(["You press Download PDF"])
+    write["Your resume is written as LaTeX text"]
+    same{"Same as the last PDF?"}
+    fonts["The fonts are prepared"]
+    running{"Is the engine running?"}
+    boot["Start the engine<br/>(about 14 MB<br/>the first time)"]
+    offline(["Resumy asks you to<br/>check your connection"])
+    layout["XeLaTeX lays out the pages"]
+    build["xdvipdfmx turns the layout into a PDF"]
+    ready["The PDF is ready"]
+    who{"Preview or download?"}
+    draw(["The pages appear on screen"])
+    store["Your resume is stored inside the PDF"]
+    save(["The PDF is saved to your device"])
+
+    preview --> write
+    download --> write
+    write --> same
+    same -- Yes --> ready
+    same -- No --> fonts
+    fonts --> running
+    running -- Yes --> layout
+    running -- No --> boot
+    boot -- Started --> layout
+    boot -- "Can't download it" --> offline
+    layout --> build
+    build --> ready
+    ready --> who
+    who -- Preview --> draw
+    who -- Download --> store
+    store --> save
+```
+
 ## Light or dark, on any screen
 
 Resumy follows your device's light or dark setting, and you can switch it from the header. It works on phones and tablets too: the panels slide up from the bottom of the screen.
