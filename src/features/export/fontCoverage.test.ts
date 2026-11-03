@@ -1,25 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { getResumeFont } from '../resume/design/fonts'
-import { fontThatPrints, pdfFontFamilies, unsupportedCharacters } from './fontCoverage'
+import { fontThatPrints, unsupportedCharacters, usedSubsets } from './fontCoverage'
 
 const inter = getResumeFont('inter')
 const nunito = getResumeFont('nunito-sans')
 
-describe('pdfFontFamilies', () => {
+describe('usedSubsets', () => {
   it('only lists the scripts the text uses', () => {
-    expect(pdfFontFamilies(inter, 'Giulia Rossi – Milan')).toEqual(['Inter'])
-    expect(pdfFontFamilies(inter, 'Łukasz Żółć')).toEqual(['Inter', 'Inter latin-ext'])
-    expect(pdfFontFamilies(inter, 'Олена Шевченко\nΓιώργος\nNguyễn Thị Hương')).toEqual([
-      'Inter',
-      'Inter latin-ext',
-      'Inter vietnamese',
-      'Inter cyrillic',
-      'Inter greek',
-    ])
+    expect(usedSubsets(inter, 'Giulia Rossi – Milan')).toEqual(['latin'])
+    expect(usedSubsets(inter, 'Łukasz Żółć')).toEqual(['latin', 'latin-ext'])
+    expect(usedSubsets(inter, 'Олена Шевченко\nΓιώργος\nNguyễn Thị Hương')).toEqual(['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'greek'])
   })
 
   it('skips scripts the font has no file for', () => {
-    expect(pdfFontFamilies(nunito, 'Γιώργος')).toEqual(['Nunito Sans'])
+    expect(usedSubsets(nunito, 'Γιώργος')).toEqual(['latin'])
   })
 })
 

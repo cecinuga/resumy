@@ -17,12 +17,15 @@ export default defineConfig({
       manifest: false,
       workbox: {
         // Everything runs in the browser, so the whole app is precached to work
-        // offline: the editor, pdf.js for uploads, react-pdf for downloads, and
-        // the Latin font files that the sheet (.woff2) and the PDF (.woff) use.
+        // offline: the editor, pdf.js for uploads, the LaTeX worker that makes
+        // the PDF, and the Latin font files that the sheet (.woff2) and the PDF
+        // (.woff) use. The TeX engine itself (about 14 MB compressed) isn't part
+        // of the install: the editor downloads it in the background and the
+        // worker keeps it (features/latex/engine/latex.worker.ts).
         globPatterns: ['**/*.{html,js,mjs,css,svg,png,json}', 'assets/*-latin-*.{woff,woff2}'],
         // Only shown in the browser's install dialog.
         globIgnores: ['screenshots/**'],
-        // The pdf.js worker and react-pdf are over 1 MB each.
+        // The pdf.js worker is over 1 MB.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
         clientsClaim: true,
@@ -40,9 +43,13 @@ export default defineConfig({
     }),
   ],
   build: {
-    // The PDF engines (react-pdf, pdf.js) are split into lazy chunks that are
-    // only fetched on download/upload; they are large by nature.
+    // pdf.js and the LaTeX worker are split into lazy chunks that are only
+    // fetched when needed; they are large by nature.
     chunkSizeWarningLimit: 2000,
+  },
+  worker: {
+    // The LaTeX worker is a module worker (see features/latex/engine/client.ts).
+    format: 'es',
   },
   test: {
     environment: 'jsdom',

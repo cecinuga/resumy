@@ -4,7 +4,7 @@ import { appendPrivateData, readPrivateData } from './pdfPrivateData'
 
 const latin1 = (bytes: Uint8Array) => Buffer.from(bytes).toString('latin1')
 
-/** A minimal one-page PDF laid out like react-pdf's: classic cross-reference table, catalog with nested dictionaries. */
+/** A minimal one-page PDF laid out like the ones Resumy makes: classic cross-reference table, catalog with nested dictionaries. */
 function minimalPdf(): Uint8Array {
   const objects = [
     '<<\n/Type /Catalog\n/Pages 2 0 R\n/ViewerPreferences <<\n/DisplayDocTitle true\n>>\n>>',

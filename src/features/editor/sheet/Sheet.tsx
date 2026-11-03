@@ -2,10 +2,12 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { resolveDesign, type ResolvedDesign } from '../../resume/design/resolve'
 import { printableResume } from '../../resume/model/printable'
 import type { Resume } from '../../resume/model/types'
+import { ExactPreview } from './ExactPreview'
 import { measureUnits, paginate, type PageBreak } from './pages'
 import { ResumeEditor } from './ResumeEditor'
 import { ResumePreview } from './ResumePreview'
 import { SheetFrame } from './SheetFrame'
+import { useExactPdf } from './useExactPdf'
 import styles from './Sheet.module.css'
 
 const PT_TO_PX = 4 / 3
@@ -19,7 +21,11 @@ interface SheetProps {
   onPageCount?: (pages: number) => void
 }
 
-/** The resume page, either editable in place or exactly as it will print, page by page. */
+/**
+ * The resume page, either editable in place or exactly as it will print:
+ * the PDF itself, page by page. While editing, and until that PDF is ready,
+ * the pages are worked out from the measured sheet (see pages.ts).
+ */
 export function Sheet({ resume, editing, onPageCount }: SheetProps) {
   const design = useMemo(() => resolveDesign(resume.design), [resume.design])
   // Measuring the pages may trail typing a little; it never holds up a keystroke.
@@ -27,11 +33,15 @@ export function Sheet({ resume, editing, onPageCount }: SheetProps) {
   const printable = useMemo(() => printableResume(measured), [measured])
   const measuredDesign = useMemo(() => resolveDesign(measured.design), [measured.design])
   const [breaks, setBreaks] = useState<PageBreak[]>([])
+  const { exact, failed } = useExactPdf(printable, !editing)
+  const current = exact?.resume === printable
+  // The PDF's own page count, whenever it shows the resume as it is.
+  const pageCount = exact && current ? exact.pdf.numPages : breaks.length + 1
 
   const onBreaks = useCallback((next: PageBreak[]) => {
     setBreaks((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next))
   }, [])
-  useEffect(() => onPageCount?.(breaks.length + 1), [breaks.length, onPageCount])
+  useEffect(() => onPageCount?.(pageCount), [pageCount, onPageCount])
 
   return (
     <>
@@ -41,7 +51,18 @@ export function Sheet({ resume, editing, onPageCount }: SheetProps) {
           <ResumeEditor resume={resume} design={design} />
         </SheetFrame>
       ) : (
-        <PagedPreview resume={printable} design={measuredDesign} breaks={breaks} />
+        <>
+          {failed && (
+            <p className={styles.previewNote} role="status">
+              This preview is close to the PDF, not exact: the PDF maker couldn't be loaded. Check your internet connection.
+            </p>
+          )}
+          {exact ? (
+            <ExactPreview exact={exact} design={resolveDesign(exact.resume.design)} updating={!current} />
+          ) : (
+            <PagedPreview resume={printable} design={measuredDesign} breaks={breaks} />
+          )}
+        </>
       )}
     </>
   )

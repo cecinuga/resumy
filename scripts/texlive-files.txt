@@ -1,0 +1,23 @@
+# The TeX Live files Resumy documents read, from: node scripts/texlive.mjs --trace <dir>.
+# Only these go into vendor/texlive/texlive.data.
+/texlive/texmf-dist/dvipdfmx/dvipdfmx.cfg
+/texlive/texmf-dist/fonts/map/dvipdfmx/ckx.map
+/texlive/texmf-dist/fonts/map/glyphlist/glyphlist.txt
+/texlive/texmf-dist/fonts/map/glyphlist/pdfglyphlist.txt
+/texlive/texmf-dist/fonts/map/glyphlist/texglyphlist.txt
+/texlive/texmf-dist/fonts/misc/xetex/fontmapping/base/tex-text.tec
+/texlive/texmf-dist/fonts/opentype/public/lm/lmroman10-regular.otf
+/texlive/texmf-dist/tex/generic/iftex/iftex.sty
+/texlive/texmf-dist/tex/generic/iftex/ifvtex.sty
+/texlive/texmf-dist/tex/latex/base/article.cls
+/texlive/texmf-dist/tex/latex/base/size10.clo
+/texlive/texmf-dist/tex/latex/geometry/geometry.sty
+/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg
+/texlive/texmf-dist/tex/latex/graphics-def/xetex.def
+/texlive/texmf-dist/tex/latex/graphics/color.sty
+/texlive/texmf-dist/tex/latex/graphics/keyval.sty
+/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx
+/texlive/texmf-dist/tex/latex/l3backend/l3backend-xetex.def
+/texlive/texmf-dist/texmf-var/fonts/map/dvipdfmx/updmap/kanjix.map
+/texlive/texmf-dist/texmf-var/fonts/map/pdftex/updmap/pdftex.map
+/texlive/texmf-dist/web2c/texmf.cnf

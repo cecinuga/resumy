@@ -1,0 +1,38 @@
+Resumy makes its PDFs with XeLaTeX, which runs in your browser. These are
+the parts of it that come with Resumy, and their licenses.
+
+THE ENGINE (busytex.wasm, busytex.js)
+
+busytex: the programs of TeX Live 2026 compiled to WebAssembly, MIT License.
+Resumy uses the build released by the wasmtex project (assets 0.1.1).
+  https://github.com/busytex/busytex
+  https://github.com/bofeizhu/wasmtex/releases/tag/assets-v0.1.1
+
+It contains TeX Live programs and libraries, each under its own license,
+among them: XeTeX (X11 License), xdvipdfmx (GNU General Public License),
+kpathsea (GNU Lesser General Public License 2.1), HarfBuzz, FreeType, ICU,
+fontconfig, libpng and zlib. The source code of all of them is published by
+the TeX Live project, and the scripts that build busytex from it by busytex:
+  https://tug.org/texlive/
+  https://tug.org/svn/texlive/
+  https://github.com/busytex/busytex
+
+THE TEX LIVE FILES (xelatex.fmt, texlive.data)
+
+  LaTeX (latex, l3kernel), geometry, graphics, graphics-def, l3backend,
+  iftex: LaTeX Project Public License 1.3c
+  graphics-cfg: public domain
+  Latin Modern fonts (lm): GUST Font License
+  dvipdfmx and its configuration: GNU General Public License
+  kpathsea configuration: GNU Lesser General Public License 2.1
+  glyph lists and font maps: free licenses, stated in their files
+
+The license of every TeX Live package in the release:
+  https://github.com/bofeizhu/wasmtex/releases/download/assets-v0.1.1/licenses.json
+  https://ctan.org/
+
+THE FONTS
+
+Source Sans 3, Inter, Nunito Sans, Source Serif 4 and EB Garamond, through
+Fontsource: SIL Open Font License 1.1.
+  https://fontsource.org/

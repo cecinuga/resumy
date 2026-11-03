@@ -29,7 +29,7 @@ export interface PageBreak {
   offset: number
 }
 
-/** react-pdf's default: no single line of a paragraph alone on either page. */
+/** As in the PDF: no single line of a paragraph alone on either page. */
 const MIN_LINES = 2
 /** Rounding slack, in pixels. */
 const EPSILON = 0.5

@@ -56,6 +56,39 @@
   transform-origin: top left;
 }
 
+/* The PDF's pages, drawn by pdf.js: as wide as the paper, narrower on small screens. */
+.exact {
+  margin-inline: auto;
+  transition: opacity var(--duration) var(--ease);
+}
+
+/* A newer version is on its way. */
+.exact[data-updating] {
+  opacity: 0.7;
+}
+
+.pdfPages {
+  display: grid;
+  gap: 24px;
+}
+
+.pdfPage {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  background: var(--page);
+  box-shadow: var(--shadow-page);
+}
+
+.previewNote {
+  max-width: var(--paper-width, 100%);
+  margin: 0 auto var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
 /* A hidden copy of the preview at the paper's width, measured to find the page breaks. */
 .measure {
   position: absolute;

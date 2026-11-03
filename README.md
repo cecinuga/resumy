@@ -38,7 +38,7 @@ Use the panels on the left to shape how your resume looks:
 
 ![The five templates: Professional, Classic, Modern, Compact and Elegant](.github/screenshots/templates.png)
 
-Switch to **Preview** at any time to see your resume page by page, exactly as the PDF will break it. The toolbar always tells you how many pages it fills.
+Switch to **Preview** at any time to see the PDF itself, page by page, exactly as you'll download it. The toolbar always tells you how many pages it fills.
 
 ### 4. Download your PDF
 
@@ -46,7 +46,7 @@ Press **Download PDF** in the top right corner. The file is named after you, rea
 
 ## Your resume stays with you
 
-- **Nothing is uploaded.** Your PDF is read, and your new one is created, inside your browser.
+- **Nothing is uploaded.** Your PDF is read, and your new one is created, inside your browser. Resumy typesets it with LaTeX, the system behind most scientific papers, which runs right in the page: the editor downloads it in the background the first time you open it (about 14 MB).
 - **Your work is saved as you type**, in this browser only. Come back later and pick up where you left off with **Continue editing**, or press **Start over** to clear it.
 - **Keep your PDF.** Clearing your browser data also deletes your draft. The PDF you download is your copy: upload it to Resumy again whenever you want to update it, and it comes back exactly as you left it, template and colors included. It holds only what it prints: hidden sections stay in your browser.
 - **Only anonymous counts.** Resumy counts visits, new resumes, uploads and downloads to know whether it's useful. It never sees what you write, and it doesn't count you at all if your browser asks sites not to track you.
@@ -65,7 +65,7 @@ Resumy follows your device's light or dark setting, and you can switch it from t
 
 Resumy can live on your computer or phone like any other app, with its own icon and window. In Chrome or Edge, press the install button in the header or in the address bar. On an iPhone or iPad, tap **Share**, then **Add to Home Screen**.
 
-Once you've opened Resumy, it works without an internet connection too, uploading and downloading PDFs included. When there's a new version, Resumy lets you know and switches to it when you choose **Reload**.
+Once you've opened the editor, Resumy works without an internet connection too, uploading and downloading PDFs included. When there's a new version, Resumy lets you know and switches to it when you choose **Reload**.
 
 ## Tips for importing a resume
 
@@ -79,6 +79,6 @@ Found a bug or have an idea? [Open an issue](https://github.com/cecinuga/resumy/
 
 ## License
 
-[MIT](LICENSE): free to use, change and share.
+[MIT](LICENSE): free to use, change and share. The LaTeX engine and fonts that come with Resumy have their own free licenses, listed in [public/licenses/tex.txt](public/licenses/tex.txt).
 
 Made with love by Cecinuga ❤️ · [GitHub](https://github.com/cecinuga) · [LinkedIn](https://www.linkedin.com/in/matteommarchetti) · [Blog](https://cecinuga.dev)

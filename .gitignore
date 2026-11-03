@@ -157,3 +157,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# The TeX engine and TeX Live files, built by scripts/texlive.mjs
+/vendor/

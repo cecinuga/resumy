@@ -67,6 +67,13 @@ export default function EditorPage() {
   useUndoShortcuts(undo, redo)
 
   useEffect(() => {
+    // The engine that makes the PDF downloads while the person edits, so the preview and the download don't wait for it.
+    import('../latex/engine/client')
+      .then(({ preloadLatex }) => preloadLatex())
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
     clearImportReview()
     if (review?.source === 'resumy') toast({ message: 'Your resume is back exactly as you made it in Resumy.' })
     // Only as the editor opens.

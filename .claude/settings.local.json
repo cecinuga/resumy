@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node /tmp/claude-1000/-home-m-marchetti-Desktop-tools-resumy/7c8812eb-084a-46e2-b187-c2064038f9e1/scratchpad/spike/harness.cjs:*)",
+      "Bash(node scripts/tex-assets.mjs:*)",
+      "Bash(npx vitest run:*)"
+    ]
+  }
+}

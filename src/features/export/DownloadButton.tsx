@@ -38,7 +38,7 @@ function describeMissing(missing: MissingGlyphs): string {
   const shown = missing.characters.slice(0, SHOWN_CHARACTERS).join(' ')
   const more = missing.characters.length > SHOWN_CHARACTERS ? ' and others' : ''
   const fix = missing.alternative ? `${missing.alternative} can print them: choose it under Style.` : 'Remove them, or write them in Latin letters.'
-  return `${missing.fontLabel} can't print ${shown}${more}: in the PDF they would come out as unrelated symbols. ${fix}`
+  return `${missing.fontLabel} can't print ${shown}${more}: they would be missing from the PDF. ${fix}`
 }
 
 interface DownloadButtonProps {
@@ -66,7 +66,13 @@ export function DownloadButton({ variant = 'primary' }: DownloadButtonProps) {
       track({ name: 'download_resume', params: { template, font, paper } })
     } catch (error) {
       console.error(error)
-      toast({ message: "We couldn't create the PDF. Please try again." })
+      // The engine that makes PDFs downloads the first time it's needed: offline, it may not have yet.
+      const unavailable = error instanceof Error && error.name === 'LatexUnavailableError'
+      toast({
+        message: unavailable
+          ? "The PDF maker couldn't be loaded. Check your internet connection and try again."
+          : "We couldn't create the PDF. Please try again.",
+      })
     } finally {
       setBusy(false)
     }

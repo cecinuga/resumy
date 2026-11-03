@@ -2,9 +2,10 @@ import { RESUME_FONTS, type ResumeFont } from '../resume/design/fonts'
 
 /**
  * Which characters each resume font can print in the PDF. @fontsource splits
- * every font into one file per script; the PDF registers the Latin file as
- * the family itself and each other script as a fallback family. Kept apart
- * from the react-pdf code so the editor can check a resume before loading it.
+ * every font into one file per script; the PDF sets text in the Latin file
+ * and switches to another script's file for the characters only it has.
+ * Kept apart from the PDF code so the editor can check a resume before
+ * loading it.
  */
 
 /** The characters in each @fontsource file (its CSS unicode-range), in fallback order. */
@@ -49,29 +50,20 @@ export function subsetsOf(font: ResumeFont): Subset[] {
   return SUBSETS.filter((subset) => !missing.includes(subset))
 }
 
-export function subsetFamily(font: ResumeFont, subset: Subset): string {
-  return subset === 'latin' ? font.family : `${font.family} ${subset}`
-}
-
 /** The first of the font's files that has the character, if any. */
-function subsetFor(font: ResumeFont, char: string): Subset | undefined {
+export function subsetFor(font: ResumeFont, char: string): Subset | undefined {
   const code = char.codePointAt(0)!
   return subsetsOf(font).find((subset) => RANGES[subset].some(([start, end]) => code >= start && code <= end))
 }
 
-/**
- * The families a document needs to print `text` in this font: the Latin one,
- * then a fallback for each other script the text uses.
- */
-export function pdfFontFamilies(font: ResumeFont, text: string): string[] {
+/** The font's files a document needs to print `text`: the Latin one, then one for each other script the text uses. */
+export function usedSubsets(font: ResumeFont, text: string): Subset[] {
   const used = new Set<Subset>(['latin'])
   for (const char of new Set(text)) {
     const subset = subsetFor(font, char)
     if (subset) used.add(subset)
   }
-  return subsetsOf(font)
-    .filter((subset) => used.has(subset))
-    .map((subset) => subsetFamily(font, subset))
+  return subsetsOf(font).filter((subset) => used.has(subset))
 }
 
 /** The characters of `text` this font cannot print (Chinese, Arabic, emoji…), each once. */
