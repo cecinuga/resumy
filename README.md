@@ -10,7 +10,7 @@
 
 - **Free, for good.** No accounts, no ads, no paid templates, no watermark.
 - **Private by design.** Your resume never leaves your device, and there is nothing to sign up for.
-- **Read correctly by hiring software.** Many companies screen resumes with applicant tracking systems (ATS) before a person sees them. Every Resumy template keeps your resume as real, selectable text in a clean single column with familiar headings, the layout these systems read best. Dates and places sit right next to the job they belong to, so they aren't mistaken for a second column, and characters pasted from the web or Word are replaced with the plain ones a search looks for.
+- **Read correctly by hiring software.** Many companies screen resumes with applicant tracking systems (ATS) before a person sees them. Every Resumy template keeps your resume as real, selectable text in a clean single column with familiar headings, the layout these systems read best.
 
 ## How to use it
 
@@ -43,6 +43,8 @@ Switch to **Preview** at any time to see your resume page by page, exactly as th
 ### 4. Download your PDF
 
 Press **Download PDF** in the top right corner. The file is named after you, ready to attach to an application. Web addresses and emails in it, from your contact details to a link in a bullet, are clickable.
+
+The PDF is made for hiring software as much as for people: dates and places sit right next to the job they belong to, so they aren't mistaken for a second column, and characters pasted from the web or Word are replaced with the plain ones a search looks for.
 
 ## Your resume stays with you
 
