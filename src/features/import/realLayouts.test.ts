@@ -10,7 +10,7 @@ import { parseResume } from './parseResume'
 import { extractTextLines } from './pdfExtract'
 
 /**
- * Imports PDFs made with other tools (LaTeX, Word, browsers) and checks that
+ * Imports PDFs made with other tools (LaTeX, LibreOffice, a browser) and checks that
  * every piece of information lands in the right field. The people are made
  * up; people.json holds what each resume says. File names read
  * "layout.person.pdf": drop a new pair in to cover another layout.
