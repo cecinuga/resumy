@@ -31,18 +31,24 @@ import { PAPER_SIZES } from '../resume/design/paper'
 import { DownloadButton } from '../export/DownloadButton'
 import { useResume, useResumeActions, useResumeState } from '../resume/state/context'
 import styles from './EditorPage.module.css'
+import { loadJob, NO_JOB, saveJob, type TargetJob } from '../ats/jobStorage'
 import { clearImportReview, peekImportReview, ReviewContext } from './importReview'
+import { AtsBadge } from './panels/AtsBadge'
+import { AtsPanel } from './panels/AtsPanel'
 import { SectionsPanel } from './panels/SectionsPanel'
 import { StylePanel } from './panels/StylePanel'
 import { TemplatesPanel } from './panels/TemplatesPanel'
+import { focusField } from './sheet/focus'
 import { Sheet } from './sheet/Sheet'
 
-type PanelId = 'templates' | 'style' | 'sections'
+type PanelId = 'templates' | 'style' | 'sections' | 'ats'
 
-const PANELS: { id: PanelId; label: string; icon: LucideIcon }[] = [
+/** The ATS score shows its number instead of an icon. */
+const PANELS: { id: PanelId; label: string; icon?: LucideIcon }[] = [
   { id: 'templates', label: 'Templates', icon: LayoutTemplate },
   { id: 'style', label: 'Style', icon: Palette },
   { id: 'sections', label: 'Sections', icon: ListOrdered },
+  { id: 'ats', label: 'ATS score' },
 ]
 
 const WIDE_SCREEN = '(min-width: 1080px)'
@@ -59,6 +65,7 @@ export default function EditorPage() {
   const [mode, setMode] = useState<'edit' | 'preview'>('edit')
   const [confirmingReset, setConfirmingReset] = useState(false)
   const [pageCount, setPageCount] = useState(1)
+  const [job, setJob] = useState(loadJob)
   const installApp = useInstallApp()
   const toast = useToast()
   // What to point out after an upload; read once, as the editor opens.
@@ -77,6 +84,25 @@ export default function EditorPage() {
     if (!isWide) setPanel(null)
   }, [isWide])
 
+  const onJobChange = useCallback((next: TargetJob) => {
+    setJob(next)
+    saveJob(next)
+  }, [])
+
+  /** From a panel to the field it talks about, which is only on the sheet while editing. */
+  const onShowField = useCallback(
+    (field: string) => {
+      setMode('edit')
+      if (!isWide) setPanel(null)
+      // Once the drawer has closed and given the focus back.
+      window.requestAnimationFrame(() => {
+        focusField(field)
+        document.activeElement?.scrollIntoView({ block: 'center' })
+      })
+    },
+    [isWide],
+  )
+
   // Each panel gets only what it shows, so typing on the sheet doesn't re-render it.
   const activePanel = PANELS.find(({ id }) => id === panel)
   const panelContent =
@@ -86,6 +112,8 @@ export default function EditorPage() {
       <StylePanel design={resume.design} />
     ) : panel === 'sections' ? (
       <SectionsPanel sections={resume.sections} onSectionAdded={onSectionAdded} />
+    ) : panel === 'ats' ? (
+      <AtsPanel resume={resume} job={job} onJobChange={onJobChange} onShowField={onShowField} />
     ) : null
 
   return (
@@ -101,8 +129,14 @@ export default function EditorPage() {
             aria-controls={panel === id ? panelId : undefined}
             onClick={() => setPanel((current) => (current === id ? null : id))}
           >
-            <Icon aria-hidden />
-            <span>{label}</span>
+            {Icon ? (
+              <>
+                <Icon aria-hidden />
+                <span>{label}</span>
+              </>
+            ) : (
+              <AtsBadge resume={resume} />
+            )}
           </button>
         ))}
         {isWide ? (
@@ -198,7 +232,7 @@ export default function EditorPage() {
         open={confirmingReset}
         onClose={() => setConfirmingReset(false)}
         title="Start over?"
-        description="This deletes the resume saved in this browser. Download a PDF first if you want to keep a copy."
+        description="This deletes the resume and the job ad saved in this browser. Download a PDF first if you want to keep a copy."
         actions={
           <>
             <Button variant="quiet" onClick={() => setConfirmingReset(false)}>
@@ -209,6 +243,7 @@ export default function EditorPage() {
               onClick={() => {
                 setConfirmingReset(false)
                 load(null)
+                saveJob(NO_JOB)
                 navigate('home')
               }}
             >

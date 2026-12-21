@@ -1,0 +1,308 @@
+.title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.subtitle {
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------- Scores ---------- */
+
+/* In the rail, in place of an icon: as tall as one. */
+.badge {
+  min-width: 20px;
+  height: 20px;
+  color: var(--structure);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 20px;
+  text-align: center;
+}
+
+.score {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.scoreLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.scoreValue {
+  color: var(--structure);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.scoreMax {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.scoreLevel {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--border);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--structure);
+  transition: width var(--duration) var(--ease);
+}
+
+/* ---------- What to improve ---------- */
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.improvement,
+.lost {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.improvementTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.fix {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.points {
+  flex-shrink: 0;
+  color: var(--structure);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.show {
+  justify-self: start;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--accent-strong);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.lost {
+  font-size: var(--text-sm);
+}
+
+.lostLabel {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.good {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.good svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--structure);
+}
+
+.scanResult {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.scanResult:empty {
+  display: none;
+}
+
+/* ---------- Folded lists ---------- */
+
+.details summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.details summary svg {
+  width: 18px;
+  color: var(--structure);
+  transition: transform var(--duration) var(--ease);
+}
+
+.details[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.passed {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.passed li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.passed svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 21px;
+  color: var(--structure);
+}
+
+.about {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Job match ---------- */
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-weight: var(--weight-regular);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field ::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.criteria {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.criteria li {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.criterionTop {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.criterionName {
+  font-weight: var(--weight-semibold);
+}
+
+.weight {
+  color: var(--text-muted);
+}
+
+.missing {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+}
+
+.chip button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  text-align: left;
+}
+
+.chip button:hover {
+  background: color-mix(in srgb, var(--surface-quiet) 45%, transparent);
+}
+
+.chip svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--structure);
+}
+
+/* Phones zoom into fields with text smaller than 16px. */
+@media (max-width: 1079px) {
+  .field input,
+  .field textarea {
+    font-size: var(--text-md);
+  }
+}

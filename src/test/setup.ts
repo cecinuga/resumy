@@ -23,6 +23,7 @@ if (typeof window !== 'undefined') {
     dispatchEvent: () => false,
   })) as typeof window.matchMedia
   window.scrollTo = () => {}
+  Element.prototype.scrollIntoView ??= () => {}
   window.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
