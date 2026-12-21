@@ -4,7 +4,7 @@ import type { FontId, TemplateId } from '../model/types'
  * A template is pure data: both renderers (the editable sheet and the PDF)
  * read the same spec, which keeps the preview and the download in step.
  * Every template is a single column with real text, so applicant tracking
- * systems read it in the right order. Sizes are in points.
+ * systems (ATS) read it in the right order. Sizes are in points.
  */
 export interface TemplateSpec {
   id: TemplateId
@@ -28,7 +28,13 @@ export interface TemplateSpec {
     decoration: 'rule' | 'bar' | 'underline' | 'none'
   }
   entry: {
-    datePlacement: 'right' | 'below'
+    /**
+     * beside: the dates follow the title, and the place follows the
+     * organization, on their lines. below: both on a line of their own.
+     * Never at the right margin: many text extractors take a right-hand
+     * block for a second column, and read the dates apart from their job.
+     */
+    datePlacement: 'beside' | 'below'
     subtitleStyle: 'italic' | 'regular' | 'accent'
   }
   spacing: { section: number; block: number; item: number }
@@ -45,7 +51,7 @@ export const TEMPLATES: readonly TemplateSpec[] = [
     lineHeight: 1.4,
     header: { align: 'left', nameSize: 24, nameColor: 'accent', headlineColor: 'muted', divider: false },
     heading: { size: 12, color: 'accent', uppercase: false, decoration: 'rule' },
-    entry: { datePlacement: 'right', subtitleStyle: 'regular' },
+    entry: { datePlacement: 'beside', subtitleStyle: 'regular' },
     spacing: { section: 16, block: 10, item: 2 },
     photoShape: 'circle',
   },
@@ -58,7 +64,7 @@ export const TEMPLATES: readonly TemplateSpec[] = [
     lineHeight: 1.4,
     header: { align: 'center', nameSize: 24, nameColor: 'ink', headlineColor: 'muted', divider: true },
     heading: { size: 11, color: 'ink', uppercase: true, decoration: 'rule' },
-    entry: { datePlacement: 'right', subtitleStyle: 'italic' },
+    entry: { datePlacement: 'beside', subtitleStyle: 'italic' },
     spacing: { section: 16, block: 10, item: 2 },
     photoShape: 'rounded',
   },
@@ -71,7 +77,7 @@ export const TEMPLATES: readonly TemplateSpec[] = [
     lineHeight: 1.45,
     header: { align: 'left', nameSize: 28, nameColor: 'accent', headlineColor: 'accent', divider: false },
     heading: { size: 12, color: 'accent', uppercase: false, decoration: 'bar' },
-    entry: { datePlacement: 'right', subtitleStyle: 'accent' },
+    entry: { datePlacement: 'beside', subtitleStyle: 'accent' },
     spacing: { section: 18, block: 11, item: 2 },
     photoShape: 'circle',
   },
@@ -84,7 +90,7 @@ export const TEMPLATES: readonly TemplateSpec[] = [
     lineHeight: 1.3,
     header: { align: 'left', nameSize: 20, nameColor: 'ink', headlineColor: 'muted', divider: true },
     heading: { size: 10.5, color: 'accent', uppercase: true, decoration: 'rule' },
-    entry: { datePlacement: 'right', subtitleStyle: 'italic' },
+    entry: { datePlacement: 'beside', subtitleStyle: 'italic' },
     spacing: { section: 11, block: 7, item: 1 },
     photoShape: 'rounded',
   },

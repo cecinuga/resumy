@@ -1,7 +1,7 @@
 import { pdf } from '@react-pdf/renderer'
 import { embedResume } from '../resume/model/embed'
 import type { Resume } from '../resume/model/types'
-import { registerPdfFonts } from './pdfFonts'
+import { loadPdfFonts, registerPdfFonts } from './pdfFonts'
 import { ResumeDocument } from './ResumeDocument'
 
 // Font files are emitted by Vite as hashed assets; this maps file names to their URLs.
@@ -24,6 +24,7 @@ function fontUrl(fileName: string, packageName: string): string {
  */
 export async function renderResumePdf(resume: Resume): Promise<Blob> {
   registerPdfFonts(fontUrl)
+  await loadPdfFonts(resume)
   const rendered = await pdf(<ResumeDocument resume={resume} />).toBlob()
   const bytes = await embedResume(new Uint8Array(await rendered.arrayBuffer()), resume)
   return new Blob([bytes], { type: 'application/pdf' })

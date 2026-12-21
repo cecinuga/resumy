@@ -1,17 +1,19 @@
+import { plainCharacters } from '../../../lib/text'
 import { toHref } from './links'
 import type { Basics, Block, Resume, Section } from './types'
 
 /**
  * The resume as it is printed: hidden sections, empty fields, empty items
- * and empty blocks removed, text trimmed. The preview and the PDF both
- * render this, so they always show the same content.
+ * and empty blocks removed, text trimmed and in plain characters (see
+ * plainCharacters). The preview and the PDF both render this, so they always
+ * show the same content.
  */
 export function printableResume(resume: Resume): Resume {
   const sections: Section[] = resume.sections
     .filter((section) => !section.hidden)
     .map((section) => ({
       ...section,
-      title: section.title.trim(),
+      title: clean(section.title),
       blocks: section.blocks.map(printableBlock).filter((block): block is Block => block !== null),
     }))
     .filter((section) => section.blocks.length > 0)
@@ -19,14 +21,19 @@ export function printableResume(resume: Resume): Resume {
   return { ...resume, basics: printableBasics(resume.basics), sections }
 }
 
+/** A field as it is printed. */
+function clean(text: string): string {
+  return plainCharacters(text).trim()
+}
+
 function printableBasics(basics: Basics): Basics {
   return {
     ...basics,
-    name: basics.name.trim(),
-    headline: basics.headline.trim(),
-    email: basics.email.trim(),
-    phone: basics.phone.trim(),
-    location: basics.location.trim(),
+    name: clean(basics.name),
+    headline: clean(basics.headline),
+    email: clean(basics.email),
+    phone: clean(basics.phone),
+    location: clean(basics.location),
     links: trimItems(basics.links),
   }
 }
@@ -36,17 +43,17 @@ function printableBlock(block: Block): Block | null {
     case 'entry': {
       const entry = {
         ...block,
-        title: block.title.trim(),
-        subtitle: block.subtitle.trim(),
-        date: block.date.trim(),
-        location: block.location.trim(),
+        title: clean(block.title),
+        subtitle: clean(block.subtitle),
+        date: clean(block.date),
+        location: clean(block.location),
         items: trimItems(block.items),
       }
       const isEmpty = !entry.title && !entry.subtitle && !entry.date && !entry.location && !entry.items.length
       return isEmpty ? null : entry
     }
     case 'text': {
-      const text = block.text.trim()
+      const text = clean(block.text)
       return text ? { ...block, text } : null
     }
     case 'list': {
@@ -55,13 +62,13 @@ function printableBlock(block: Block): Block | null {
     }
     case 'tags': {
       const items = trimItems(block.items)
-      return items.length ? { ...block, label: block.label.trim(), items } : null
+      return items.length ? { ...block, label: clean(block.label), items } : null
     }
   }
 }
 
 function trimItems<T extends { text: string }>(items: readonly T[]): T[] {
-  return items.map((item) => ({ ...item, text: item.text.trim() })).filter((item) => item.text)
+  return items.map((item) => ({ ...item, text: clean(item.text) })).filter((item) => item.text)
 }
 
 /** Every piece of text a resume prints, in any order. Pass the printable resume. */

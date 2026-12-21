@@ -14,7 +14,7 @@ import styles from './Sheet.module.css'
 /** The resume in edit mode: every field editable in place, content draggable. */
 export function ResumeEditor({ resume, design }: { resume: Resume; design: ResolvedDesign }) {
   const { dispatch } = useResumeActions()
-  const datesRight = design.template.entry.datePlacement === 'right'
+  const datesBeside = design.template.entry.datePlacement === 'beside'
 
   const sectionMenu = addableSections(resume.sections).map((preset) => ({
     id: preset.id,
@@ -33,7 +33,7 @@ export function ResumeEditor({ resume, design }: { resume: Resume; design: Resol
           <HeaderEditor basics={current.basics} design={design} />
           {current.sections.map((section, index) =>
             section.hidden ? null : (
-              <SectionEditor key={section.id} section={section} index={index} datesRight={datesRight} />
+              <SectionEditor key={section.id} section={section} index={index} datesBeside={datesBeside} />
             ),
           )}
           <div className={styles.addRow}>

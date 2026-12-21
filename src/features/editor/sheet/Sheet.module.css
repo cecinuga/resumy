@@ -224,17 +224,15 @@
 
 .entryRow {
   display: flex;
-  justify-content: space-between;
-  gap: 12pt;
+  flex-wrap: wrap;
+  align-items: baseline;
 }
 
 .entryTitle {
-  min-width: 0;
   font-weight: 700;
 }
 
 .entrySubtitle {
-  min-width: 0;
   color: var(--r-subtitle-color);
 }
 
@@ -243,11 +241,13 @@
 }
 
 .entryMeta {
-  flex-shrink: 0;
-  max-width: 45%;
   font-size: var(--r-small);
   color: var(--r-muted);
-  text-align: right;
+}
+
+/* As in the PDF, a date moves to the next line whole. */
+.entryDate {
+  white-space: nowrap;
 }
 
 .entryMetaLine {

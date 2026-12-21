@@ -18,6 +18,7 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
   const text = printedText(printable)
   const styles = createStyles(design, pdfFontFamilies(design.font, text))
   const { basics } = printable
+  const lastBlock = printable.sections.at(-1)?.blocks.at(-1)
   const skills = printable.sections.flatMap((section) =>
     section.blocks.flatMap((block) => (block.type === 'tags' ? block.items.map((item) => item.text) : [])),
   )
@@ -45,7 +46,7 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
           <Fragment key={section.id}>
             <Heading title={section.title} first={section.blocks[0]} spaced={index > 0} design={design} styles={styles} />
             {section.blocks.map((block) => (
-              <PdfBlock key={block.id} block={block} design={design} styles={styles} />
+              <PdfBlock key={block.id} block={block} last={block === lastBlock} design={design} styles={styles} />
             ))}
           </Fragment>
         ))}
@@ -72,8 +73,15 @@ interface PartProps {
  */
 const NO_HYPHEN_BREAKS = 10_000
 
-/** Sits between contacts and between date and location; it stays at the end of a line, never starts one. */
+/**
+ * Sits between contacts and around dates and places, so hiring software sees
+ * where one ends and the next begins. It stays at the end of a line, never
+ * starts one. Its no-break spaces are read as ordinary ones (see loadPdfFonts).
+ */
 const SEPARATOR = '\u00a0\u00a0·\u00a0 '
+
+/** "Mar 2021 – Present" on one line: half a date range at the end of a line is read as a whole date. */
+const unbroken = (date: string) => date.replaceAll(' ', '\u00a0')
 
 /** Text that may hold links; see NO_HYPHEN_BREAKS. */
 function Prose(props: ComponentProps<typeof Text>) {
@@ -140,8 +148,7 @@ function startOfSection(block: Block | undefined, design: ResolvedDesign): numbe
   const line = design.sizes.body * design.lineHeight
   let lines = 2
   if (block?.type === 'entry') {
-    const datesRight = design.template.entry.datePlacement === 'right'
-    lines = datesRight
+    lines = design.template.entry.datePlacement === 'beside'
       ? Number(Boolean(block.title || block.date)) + Number(Boolean(block.subtitle || block.location))
       : Number(Boolean(block.title)) + Number(Boolean(block.subtitle)) + Number(Boolean(block.date || block.location))
   }
@@ -160,20 +167,30 @@ function Heading({ title, first, spaced, design, styles }: HeadingProps) {
   const { decoration } = design.template.heading
   // A heading moves to the next page along with the start of its section, never alone at the bottom.
   return (
-    <View style={spaced ? [styles.headingBox, styles.headingSpaced] : styles.headingBox} minPresenceAhead={startOfSection(first, design)}>
+    <View
+      style={spaced ? [styles.headingBox, styles.headingSpaced] : styles.headingBox}
+      minPresenceAhead={startOfSection(first, design)}
+      // Otherwise a heading that just fits is cut from the line under it, and stays behind without its section.
+      wrap={false}
+    >
       <Text style={styles.heading}>{title}</Text>
       {decoration === 'underline' && <View style={styles.headingUnderline} />}
     </View>
   )
 }
 
-function PdfBlock({ block, design, styles }: PartProps & { block: Block }) {
+/**
+ * `last`: nothing follows, so no space either. react-pdf counts the space
+ * after a block when it decides what fits a page: the end of the resume would
+ * move to a new one while it still fits, and leave its heading behind.
+ */
+function PdfBlock({ block, last, design, styles }: PartProps & { block: Block; last: boolean }) {
   switch (block.type) {
     case 'entry':
-      return <Entry entry={block} design={design} styles={styles} />
+      return <Entry entry={block} last={last} design={design} styles={styles} />
     case 'text':
       return (
-        <Prose style={styles.paragraph}>
+        <Prose style={last ? styles.lastBlock : styles.paragraph}>
           <Linked text={block.text} color={design.colors.text} />
         </Prose>
       )
@@ -181,7 +198,7 @@ function PdfBlock({ block, design, styles }: PartProps & { block: Block }) {
       return <Bullets items={block.items} design={design} styles={styles} />
     case 'tags':
       return (
-        <Prose style={styles.tags}>
+        <Prose style={last ? styles.lastBlock : styles.tags}>
           {block.label !== '' && <Text style={styles.tagLabel}>{`${block.label}: `}</Text>}
           <Linked text={block.items.map((item) => item.text).join(', ')} color={design.colors.text} />
         </Prose>
@@ -189,34 +206,42 @@ function PdfBlock({ block, design, styles }: PartProps & { block: Block }) {
   }
 }
 
-function Entry({ entry, design, styles }: PartProps & { entry: EntryBlock }) {
-  const { colors } = design
-  const datesRight = design.template.entry.datePlacement === 'right'
-  const meta = [entry.date, entry.location].filter(Boolean).join(SEPARATOR)
+interface EntryLineProps extends PartProps {
+  text: string
+  color: string
+  style: Styles['entryTitle' | 'entrySubtitle']
+  /** The date or place that goes with the text, if the template shows it on the same line. */
+  meta: string
+}
+
+/** A title line of an entry. What goes with it is part of the same text, so nothing can read one without the other. */
+function EntryLine({ text, color, style, meta, design, styles }: EntryLineProps) {
+  if (text === '' && meta === '') return null
   return (
-    <View style={styles.entry}>
+    <Prose style={style}>
+      <Linked text={text} color={color} />
+      {text !== '' && meta !== '' && <Text style={styles.entryMeta}>{SEPARATOR}</Text>}
+      {meta !== '' && (
+        <Text style={styles.entryMeta}>
+          <Linked text={meta} color={design.colors.muted} />
+        </Text>
+      )}
+    </Prose>
+  )
+}
+
+function Entry({ entry, last, ...part }: PartProps & { entry: EntryBlock; last: boolean }) {
+  const { design, styles } = part
+  const { colors } = design
+  const beside = design.template.entry.datePlacement === 'beside'
+  const date = unbroken(entry.date)
+  const meta = [date, entry.location].filter(Boolean).join(SEPARATOR)
+  return (
+    <View style={last ? styles.lastBlock : styles.entry}>
       <View wrap={false}>
-        {(entry.title !== '' || (datesRight && entry.date !== '')) && (
-          <View style={styles.entryRow}>
-            <Prose style={styles.entryTitle}>
-              <Linked text={entry.title} color={colors.text} />
-            </Prose>
-            {datesRight && entry.date !== '' && <Text style={styles.entryMeta}>{entry.date}</Text>}
-          </View>
-        )}
-        {(entry.subtitle !== '' || (datesRight && entry.location !== '')) && (
-          <View style={styles.entryRow}>
-            <Prose style={styles.entrySubtitle}>
-              <Linked text={entry.subtitle} color={colors.subtitle} />
-            </Prose>
-            {datesRight && entry.location !== '' && (
-              <Prose style={styles.entryMeta}>
-                <Linked text={entry.location} color={colors.muted} />
-              </Prose>
-            )}
-          </View>
-        )}
-        {!datesRight && meta !== '' && (
+        <EntryLine text={entry.title} color={colors.text} style={styles.entryTitle} meta={beside ? date : ''} {...part} />
+        <EntryLine text={entry.subtitle} color={colors.subtitle} style={styles.entrySubtitle} meta={beside ? entry.location : ''} {...part} />
+        {!beside && meta !== '' && (
           <Prose style={styles.entryMetaLine}>
             <Linked text={meta} color={colors.muted} />
           </Prose>
@@ -258,7 +283,8 @@ function createStyles(design: ResolvedDesign, fontFamilies: string[]) {
       lineHeight: design.lineHeight,
       color: colors.text,
       // Ligatures can come out as single odd characters in some ATS parsers.
-      fontFeatureSettings: { liga: false, clig: false },
+      // Contextual alternates are ligatures too: Inter turns "->" into one arrow.
+      fontFeatureSettings: { liga: false, clig: false, calt: false },
     },
     header: {
       flexDirection: centered ? 'column' : 'row',
@@ -319,18 +345,18 @@ function createStyles(design: ResolvedDesign, fontFamilies: string[]) {
       textTransform: template.heading.uppercase ? 'uppercase' : 'none',
     },
     headingUnderline: { width: 28, marginTop: 3, borderBottomWidth: 1.5, borderBottomColor: colors.accent },
+    lastBlock: { marginBottom: 0 },
     paragraph: { marginBottom: spacing.block },
     tags: { marginBottom: spacing.item * 2 },
     tagLabel: { fontWeight: 700 },
     entry: { marginBottom: spacing.block },
-    entryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-    entryTitle: { flexShrink: 1, fontWeight: 700 },
+    entryTitle: { fontWeight: 700 },
     entrySubtitle: {
-      flexShrink: 1,
       color: colors.subtitle,
       fontStyle: template.entry.subtitleStyle === 'italic' ? 'italic' : 'normal',
     },
-    entryMeta: { flexShrink: 0, fontSize: sizes.small, color: colors.muted, textAlign: 'right' },
+    // Inside a bold title or an italic organization, but neither itself.
+    entryMeta: { fontSize: sizes.small, fontWeight: 400, fontStyle: 'normal', color: colors.muted },
     entryMetaLine: { fontSize: sizes.small, color: colors.muted },
     bullets: { marginTop: spacing.item * 2 },
     bullet: { flexDirection: 'row', marginBottom: spacing.item },

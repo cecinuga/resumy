@@ -15,10 +15,10 @@ import { excerpt } from './labels'
 import styles from './Sheet.module.css'
 
 /** Memoized: a block's fields only change with the block, not with the drag-and-drop state around it. */
-export const BlockEditor = memo(function BlockEditor({ block, datesRight }: { block: Block; datesRight: boolean }) {
+export const BlockEditor = memo(function BlockEditor({ block, datesBeside }: { block: Block; datesBeside: boolean }) {
   switch (block.type) {
     case 'entry':
-      return <EntryEditor entry={block} datesRight={datesRight} />
+      return <EntryEditor entry={block} datesBeside={datesBeside} />
     case 'text':
       return <TextEditor block={block} />
     case 'list':
@@ -33,7 +33,7 @@ function useBlockField(blockId: string) {
   return (field: BlockTextField) => (value: string) => dispatch({ type: 'block/set', id: blockId, field, value })
 }
 
-function EntryEditor({ entry, datesRight }: { entry: EntryBlock; datesRight: boolean }) {
+function EntryEditor({ entry, datesBeside }: { entry: EntryBlock; datesBeside: boolean }) {
   const set = useBlockField(entry.id)
   const field = (
     name: 'title' | 'subtitle' | 'date' | 'location',
@@ -42,7 +42,7 @@ function EntryEditor({ entry, datesRight }: { entry: EntryBlock; datesRight: boo
     className: string | undefined,
   ) => (
     <EditableText
-      as={datesRight || name === 'date' || name === 'location' ? 'span' : 'div'}
+      as={datesBeside || name === 'date' || name === 'location' ? 'span' : 'div'}
       className={className}
       value={entry[name]}
       onChange={set(name)}
@@ -51,22 +51,29 @@ function EntryEditor({ entry, datesRight }: { entry: EntryBlock; datesRight: boo
       fieldId={fieldIds.block(entry.id, name)}
     />
   )
-  const meta = datesRight ? styles.entryMeta : undefined
+  const meta = datesBeside ? styles.entryMeta : undefined
   const title = field('title', 'Title', 'Job title, degree or project', styles.entryTitle)
   const subtitle = field('subtitle', 'Organization', 'Company or school', styles.entrySubtitle)
   const date = field('date', 'Dates', 'Jan 2022 – Present', meta)
   const location = field('location', 'Location', 'City or remote', meta)
+  const separator = (
+    <span className={meta} aria-hidden>
+      &nbsp;·&nbsp;
+    </span>
+  )
 
   return (
     <div className={styles.entry}>
-      {datesRight ? (
+      {datesBeside ? (
         <>
           <div className={styles.entryRow}>
             {title}
+            {separator}
             {date}
           </div>
           <div className={styles.entryRow}>
             {subtitle}
+            {separator}
             {location}
           </div>
         </>
@@ -76,7 +83,7 @@ function EntryEditor({ entry, datesRight }: { entry: EntryBlock; datesRight: boo
           {subtitle}
           <div className={styles.entryMetaLine}>
             {date}
-            <span aria-hidden>&nbsp;·&nbsp;</span>
+            {separator}
             {location}
           </div>
         </>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { ResolvedDesign } from '../../resume/design/resolve'
 import { contactEntries } from '../../resume/model/printable'
 import type { Block, EntryBlock, Resume, TextItem } from '../../resume/model/types'
@@ -15,7 +16,7 @@ const breakAs = (rule: BreakRule, field: string) => ({ 'data-break': rule, 'data
 export function ResumePreview({ resume, design }: { resume: Resume; design: ResolvedDesign }) {
   const { basics, sections } = resume
   const contacts = contactEntries(basics)
-  const datesRight = design.template.entry.datePlacement === 'right'
+  const datesBeside = design.template.entry.datePlacement === 'beside'
 
   return (
     <>
@@ -42,7 +43,7 @@ export function ResumePreview({ resume, design }: { resume: Resume; design: Reso
             <h3 className={styles.heading}>{section.title}</h3>
           </div>
           {section.blocks.map((block) => (
-            <PreviewBlock key={block.id} block={block} datesRight={datesRight} />
+            <PreviewBlock key={block.id} block={block} datesBeside={datesBeside} />
           ))}
         </section>
       ))}
@@ -50,10 +51,10 @@ export function ResumePreview({ resume, design }: { resume: Resume; design: Reso
   )
 }
 
-function PreviewBlock({ block, datesRight }: { block: Block; datesRight: boolean }) {
+function PreviewBlock({ block, datesBeside }: { block: Block; datesBeside: boolean }) {
   switch (block.type) {
     case 'entry':
-      return <PreviewEntry entry={block} datesRight={datesRight} />
+      return <PreviewEntry entry={block} datesBeside={datesBeside} />
     case 'text':
       return (
         <p className={styles.paragraph} {...breakAs('lines', fieldIds.block(block.id, 'text'))}>
@@ -72,27 +73,50 @@ function PreviewBlock({ block, datesRight }: { block: Block; datesRight: boolean
   }
 }
 
-function PreviewEntry({ entry, datesRight }: { entry: EntryBlock; datesRight: boolean }) {
-  const meta = [entry.date, entry.location].filter(Boolean).join('  ·  ')
-  const hasHead = Boolean(entry.title || entry.subtitle || meta)
+/** The same as in the PDF: it stays at the end of a line, never starts one. */
+const SEPARATOR = '\u00a0\u00a0·\u00a0 '
+
+interface PreviewEntryLineProps {
+  text: string
+  className: string | undefined
+  /** The date or place that goes with the text, if the template shows it on the same line. */
+  meta: ReactNode
+}
+
+function PreviewEntryLine({ text, className, meta }: PreviewEntryLineProps) {
+  if (!text && !meta) return null
+  return (
+    <div>
+      {text && <span className={className}>{text}</span>}
+      {meta && (
+        <span className={styles.entryMeta}>
+          {text && SEPARATOR}
+          {meta}
+        </span>
+      )}
+    </div>
+  )
+}
+
+function PreviewEntry({ entry, datesBeside }: { entry: EntryBlock; datesBeside: boolean }) {
+  const date = entry.date && <span className={styles.entryDate}>{entry.date}</span>
+  const hasHead = Boolean(entry.title || entry.subtitle || entry.date || entry.location)
   return (
     <div className={styles.entry}>
       {/* The PDF keeps these lines together on one page. */}
       {hasHead && (
         <div {...breakAs('keep', fieldIds.block(entry.id, 'title'))}>
-          {(entry.title || (datesRight && entry.date)) && (
-            <div className={styles.entryRow}>
-              <span className={styles.entryTitle}>{entry.title}</span>
-              {datesRight && entry.date && <span className={styles.entryMeta}>{entry.date}</span>}
+          <PreviewEntryLine text={entry.title} className={styles.entryTitle} meta={datesBeside && date} />
+          <PreviewEntryLine text={entry.subtitle} className={styles.entrySubtitle} meta={datesBeside && entry.location} />
+          {!datesBeside && (entry.date || entry.location) && (
+            <div className={styles.entryMetaLine}>
+              <span>
+                {date}
+                {entry.date && entry.location && SEPARATOR}
+                {entry.location}
+              </span>
             </div>
           )}
-          {(entry.subtitle || (datesRight && entry.location)) && (
-            <div className={styles.entryRow}>
-              <span className={styles.entrySubtitle}>{entry.subtitle}</span>
-              {datesRight && entry.location && <span className={styles.entryMeta}>{entry.location}</span>}
-            </div>
-          )}
-          {!datesRight && meta && <div className={styles.entryMetaLine}>{meta}</div>}
         </div>
       )}
       {entry.items.length > 0 && <Bullets items={entry.items} />}
