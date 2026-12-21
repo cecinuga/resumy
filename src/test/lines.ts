@@ -1,4 +1,4 @@
-import type { TextLine } from '../features/import/textLines'
+import type { TextCell, TextLine } from '../features/import/textLines'
 
 interface LineOptions {
   size?: number
@@ -22,14 +22,26 @@ export function lines(...specs: (string | [string, LineOptions])[]): TextLine[] 
     const [text, options] = typeof spec === 'string' ? [spec, {}] : spec
     const size = options.size ?? 10
     y += options.gap ?? size * 1.5
-    const segments = options.aside ? [text, options.aside] : [text]
     const x = options.x ?? 50
+    const width = (value: string) => value.length * size * 0.48
+    const cell = (value: string, start: number): TextCell => ({
+      text: value,
+      x: start,
+      right: Math.min(PAGE_RIGHT, start + width(value)),
+      fontSize: size,
+      runs: [{ text: value, bold: options.bold ?? false, italic: false, font: '' }],
+      gutter: false,
+    })
+    const cells = [cell(text, x), ...(options.aside ? [cell(options.aside, PAGE_RIGHT - width(options.aside))] : [])]
+    const segments = cells.map((part) => part.text)
     return {
       text: segments.join(' '),
       segments,
+      cells,
+      column: 'main',
       page: 1,
       x,
-      right: options.aside ? PAGE_RIGHT : (options.right ?? Math.min(PAGE_RIGHT, x + text.length * size * 0.48)),
+      right: options.aside ? PAGE_RIGHT : (options.right ?? cells[0]!.right),
       y,
       fontSize: size,
       bold: options.bold ?? false,

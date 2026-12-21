@@ -1,0 +1,202 @@
+{
+  "daniel": {
+    "name": "Daniel Whitmore",
+    "email": "daniel.whitmore@example.com",
+    "phone": "+1 415 555 0142",
+    "location": "San Francisco, CA",
+    "experience": [
+      {
+        "title": "Senior Software Engineer",
+        "org": "Northwind Payments",
+        "location": "San Francisco, CA",
+        "from": "2020-03",
+        "to": "",
+        "items": [
+          "Designed a double-entry ledger service in Go that processes 4 million transactions a day with no data loss.",
+          "Cut infrastructure costs by 32% by moving batch jobs from EC2 to spot instances on Kubernetes.",
+          "Mentored four engineers, two of whom were promoted within eighteen months."
+        ]
+      },
+      {
+        "title": "Software Engineer",
+        "org": "Brightline Analytics",
+        "location": "Portland, OR",
+        "from": "2016-07",
+        "to": "2020-02",
+        "items": [
+          "Rewrote the event collector in Kafka and Python, raising throughput from 5k to 60k events per second.",
+          "Introduced contract tests between six services and halved the number of production incidents."
+        ]
+      },
+      {
+        "title": "Junior Developer",
+        "org": "Harbor Health",
+        "location": "Seattle, WA",
+        "from": "2014-09",
+        "to": "2016-06",
+        "items": [
+          "Migrated the appointment calendar from jQuery to React.",
+          "Automated nightly reports that previously took analysts three hours."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "title": "Bachelor of Science in Computer Science",
+        "org": "University of Washington",
+        "location": "Seattle, WA",
+        "from": "2010-09",
+        "to": "2014-06",
+        "items": []
+      }
+    ],
+    "skills": [
+      "Go",
+      "Python",
+      "TypeScript",
+      "SQL",
+      "Kubernetes",
+      "Terraform",
+      "AWS",
+      "PostgreSQL",
+      "Kafka"
+    ]
+  },
+  "chiara": {
+    "name": "Chiara Fontanelli",
+    "email": "chiara.fontanelli@example.it",
+    "phone": "+39 340 555 7812",
+    "location": "Bologna, Italia",
+    "experience": [
+      {
+        "title": "Marketing Manager",
+        "org": "Oliva & Figli S.p.A.",
+        "location": "Bologna",
+        "from": "2021-01",
+        "to": "",
+        "items": [
+          "Lanciato il marchio nel mercato spagnolo, raggiungendo il 3% di quota in quattordici mesi.",
+          "Gestito un team di cinque persone e un budget annuale di 1,2 milioni di euro.",
+          "Sostituito il processo di reportistica dell'agenzia con una dashboard condivisa, risparmiando due giorni al mese."
+        ]
+      },
+      {
+        "title": "Digital Marketing Specialist",
+        "org": "Studio Lumen",
+        "location": "Milano",
+        "from": "2018-04",
+        "to": "2020-12",
+        "items": [
+          "Curate campagne a pagamento su Meta e Google per dodici clienti retail.",
+          "Aumentato del 45% il fatturato da newsletter con segmentazione e test A/B."
+        ]
+      },
+      {
+        "title": "Addetta alla comunicazione",
+        "org": "Casa Editrice Aurora",
+        "location": "Firenze",
+        "from": "2016-10",
+        "to": "2018-03",
+        "items": [
+          "Coordinato l'ufficio stampa per oltre 60 lanci editoriali."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "title": "Laurea Magistrale in Comunicazione d'Impresa",
+        "org": "Università di Bologna",
+        "location": "Bologna",
+        "from": "2014-09",
+        "to": "2016-07",
+        "items": []
+      },
+      {
+        "title": "Laurea Triennale in Lettere",
+        "org": "Università di Firenze",
+        "location": "Firenze",
+        "from": "2011-09",
+        "to": "2014-07",
+        "items": []
+      }
+    ],
+    "skills": [
+      "Strategia di marca",
+      "SEO",
+      "Paid media",
+      "Email marketing",
+      "Google Analytics",
+      "HubSpot",
+      "Figma",
+      "Excel"
+    ]
+  },
+  "lucia": {
+    "name": "Lucía Herrero Campos",
+    "email": "lucia.herrero@example.es",
+    "phone": "+34 655 501 234",
+    "location": "Valencia, España",
+    "experience": [
+      {
+        "title": "Jefa de Obra",
+        "org": "Construcciones Levante S.A.",
+        "location": "Valencia",
+        "from": "2020-02",
+        "to": "",
+        "items": [
+          "Dirección de tres depuradoras con un presupuesto conjunto de 18 millones de euros.",
+          "Reducción del 12% en los plazos gracias a la planificación semanal con subcontratas.",
+          "Responsable de seguridad de un equipo de 45 personas."
+        ]
+      },
+      {
+        "title": "Ingeniera de Proyectos",
+        "org": "Hidrotec Consultores",
+        "location": "Zaragoza",
+        "from": "2017-05",
+        "to": "2020-01",
+        "items": [
+          "Diseño de redes de saneamiento para doce municipios.",
+          "Redacción de pliegos y revisión de ofertas técnicas."
+        ]
+      },
+      {
+        "title": "Becaria de Ingeniería",
+        "org": "Ayuntamiento de Murcia",
+        "location": "Murcia",
+        "from": "2016-09",
+        "to": "2017-03",
+        "items": [
+          "Apoyo en el inventario de infraestructuras municipales."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "title": "Máster en Ingeniería de Caminos, Canales y Puertos",
+        "org": "Universidad Politécnica de Valencia",
+        "location": "Valencia",
+        "from": "2014-09",
+        "to": "2016-07",
+        "items": []
+      },
+      {
+        "title": "Grado en Ingeniería Civil",
+        "org": "Universidad de Granada",
+        "location": "Granada",
+        "from": "2010-09",
+        "to": "2014-06",
+        "items": []
+      }
+    ],
+    "skills": [
+      "AutoCAD",
+      "Civil 3D",
+      "Presto",
+      "EPANET",
+      "Licitaciones públicas",
+      "Control de costes",
+      "Planificación de obra"
+    ]
+  }
+}
