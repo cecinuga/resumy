@@ -43,6 +43,7 @@ src/
 │   ├── editor/     Editor page, side panels and the editable sheet (drag and drop)
 │   ├── import/     PDF validation, text extraction (pdf.js) and resume parsing
 │   ├── export/     PDF rendering with react-pdf
+│   ├── ats/        ATS score: readability checks, job ad reading and matching, PDF scan
 │   └── resume/     The resume model, templates, state with undo history, storage
 ├── lib/            Small utilities (analytics, contrast, storage…)
 └── styles/         Design tokens and global styles
@@ -53,6 +54,28 @@ src/
 - **Heavy code loads on demand:** pdf.js loads when you upload, react-pdf when you download, and the editor when you open it.
 - **Installable and offline.** `public/manifest.json` makes Resumy installable; its icons are drawn from `public/favicon.svg`. [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) generates the service worker at build time (see `vite.config.ts`). It precaches the whole app, pdf.js, react-pdf and the Latin font files included, so uploads and downloads work offline. A new version waits until the person chooses to reload (`src/app/serviceWorker.ts`). The service worker only exists in production builds: try it with `npm run build && npm run preview`.
 - **Round-trip tests** render resumes in every template to PDF, then parse them back. This checks both the exported text and the importer.
+
+## The ATS score
+
+There is no standard ATS score. Applicant tracking systems share two steps, and `src/features/ats/` has one score for each. Both are plain rules that run in the browser, so every point can be explained to the person.
+
+**Readability (`readiness.ts`)**: can software turn the resume into fields? The checks follow what the makers of that software publish: the [Resume Quality codes of Textkernel's parser](https://developer.textkernel.com/tx-platform/v10/resume-parser/overview/parser-output) (quoted in the code as TK-nnn) and [Greenhouse's reasons a resume doesn't parse](https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse). All checks add up to 100 points.
+
+**Job match (`jobAd.ts`, `jobMatch.ts`)**: how much of what a job asks for is in the resume? It compares what ranking systems compare ([Greenhouse](https://support.greenhouse.io/hc/en-us/articles/41396009937307-Talent-Matching), [Taleo](https://docs.oracle.com/en/cloud/saas/taleo-enterprise/21b/otfru/prescreening-candidates.html), [Textkernel](https://developer.textkernel.com/tx-platform/v9/search-match/overview/querying/)):
+
+| Criterion | Weight | Full marks when |
+| --- | --- | --- |
+| Skills | 50 | every skill of the ad is in the resume; nice-to-haves, general abilities and names not in `skills.ts` count half |
+| Job title | 20 | a title in the resume has all the words of the job's title, level aside |
+| Years of experience | 15 | the jobs cover the years asked, overlaps counted once |
+| Education | 10 | the degree is the one asked or higher; half for one level below |
+| Languages | 5 | every language asked is mentioned |
+
+The weights of criteria the ad doesn't mention are shared among the others. Points and weights are Resumy's own choice: the pages above don't give theirs, and companies can set them for each job. The interface says so; never present a score as the one recruiters see.
+
+**PDF scan (`scanPdf.ts`, `readBack.ts`)**: renders the real PDF, reads it back with the importer (without the copy of the resume stored inside) and compares field by field. It is a check, not part of the score. Other parsers may read the same file differently.
+
+To teach the matcher a skill, add a line to `skills.ts` with its other names.
 
 ## Design
 

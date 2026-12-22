@@ -175,15 +175,20 @@
 }
 
 @media (max-width: 520px) {
-  /* Words next to the icons on phones too: the tools are easier to tell apart. */
+  /* Words under the icons, like on wide screens, so every tool fits on one row. */
   .rail {
+    flex-wrap: nowrap;
+    justify-content: space-evenly;
     gap: 0;
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1);
   }
 
   .railItem {
-    gap: 6px;
-    padding: var(--space-2);
+    grid-auto-flow: row;
+    gap: 2px;
+    padding: 6px var(--space-2);
+    font-size: var(--text-xs);
+    white-space: nowrap;
   }
 
   .canvas {

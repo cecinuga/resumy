@@ -11,6 +11,7 @@
 - **Free, for good.** No accounts, no ads, no paid templates, no watermark.
 - **Private by design.** Your resume never leaves your device, and there is nothing to sign up for.
 - **Read correctly by hiring software.** Many companies screen resumes with applicant tracking systems (ATS) before a person sees them. Every Resumy template keeps your resume as real, selectable text in a clean single column with familiar headings, the layout these systems read best.
+- **An honest ATS score.** See how completely hiring software can read your resume, what to fix, and how well it matches a job you want.
 
 ## How to use it
 
@@ -40,13 +41,25 @@ Use the panels on the left to shape how your resume looks:
 
 Switch to **Preview** at any time to see your resume page by page, exactly as the PDF will break it. The toolbar always tells you how many pages it fills.
 
-### 4. Download your PDF
+### 4. Check your ATS score
+
+The number next to the tools is your ATS score, updated as you write. Open it to see:
+
+- **What to improve**, the most valuable first, each with the points it brings and a link to the place to fix.
+- **How your PDF is read.** Resumy makes your PDF, reads it back from the page as hiring software does, and checks that every detail lands in the right field.
+- **How you match a job.** Paste a job ad, in English, Italian, Spanish, French or German, to compare it with your resume: skills, job title, years of experience, education and languages. Missing skills can be added with one click. Add only the ones you really have.
+
+![The ATS score panel next to a resume: the score and what to improve](.github/screenshots/ats.png)
+
+Recruiters don't see this number: there is no score that all companies share. Every system reads and ranks resumes in its own way, and many don't rank them at all. [CONTRIBUTING.md](CONTRIBUTING.md#the-ats-score) explains how Resumy calculates its own and why.
+
+### 5. Download your PDF
 
 Press **Download PDF** in the top right corner. The file is named after you, ready to attach to an application. Web addresses and emails in it, from your contact details to a link in a bullet, are clickable.
 
 ## Your resume stays with you
 
-- **Nothing is uploaded.** Your PDF is read, and your new one is created, inside your browser.
+- **Nothing is uploaded.** Your PDF is read, your new one is created, and your ATS score is calculated inside your browser. The job ad you paste stays there too.
 - **Your work is saved as you type**, in this browser only. Come back later and pick up where you left off with **Continue editing**, or press **Start over** to clear it.
 - **Keep your PDF.** Clearing your browser data also deletes your draft. The PDF you download is your copy: upload it to Resumy again whenever you want to update it, and it comes back exactly as you left it, template and colors included. It holds only what it prints: hidden sections stay in your browser.
 - **Only anonymous counts.** Resumy counts visits, new resumes, uploads and downloads to know whether it's useful. It never sees what you write, and it doesn't count you at all if your browser asks sites not to track you.
