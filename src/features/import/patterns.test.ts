@@ -12,6 +12,9 @@ describe('findDateRange', () => {
     ['Gen 2021 – Oggi', 'Gen 2021 – Oggi'],
     ['dal 2019 ad oggi', 'dal 2019 ad oggi'],
     ['Developer (2019-2021)', '2019-2021'],
+    ['März 2020 – bis heute', 'März 2020 – bis heute'],
+    ['janvier 2019 - à ce jour', 'janvier 2019 - à ce jour'],
+    ['Marzo 2018 – Actualidad', 'Marzo 2018 – Actualidad'],
   ])('finds the range in %j', (text, range) => {
     expect(findDateRange(text)).toBe(range)
   })

@@ -228,3 +228,96 @@ describe('parseResume: other layouts', () => {
     expect(resume.sections[0]?.blocks).toMatchObject([{ type: 'list', items: [{ text: 'AWS Developer' }, { text: 'CKA' }] }])
   })
 })
+
+describe('parseResume: telling apart what looks alike', () => {
+  const NAME: [string, { size: number; bold: boolean }] = ['Giulia Rossi', { size: 22, bold: true }]
+
+  it('reads the company first when most entries put it there, even if one alone is unclear', () => {
+    const resume = parseResume(
+      lines(
+        NAME,
+        heading('EXPERIENCE'),
+        ['Northwind Payments Ltd', { bold: true, aside: 'Mar 2021 – Present' }],
+        'Senior Software Engineer',
+        '• Led the move to TypeScript.',
+        // Neither name says what it is.
+        ['Tidepool', { bold: true, aside: 'Jan 2019 – Feb 2021' }],
+        'Growth Wizard',
+        '• Doubled the number of trials.',
+        ['Harbor Health Inc.', { bold: true, aside: 'Jan 2017 – Dec 2018' }],
+        'Junior Developer',
+        '• Wrote the billing service.',
+      ),
+    )
+    expect(entries(resume, 'Experience')).toMatchObject([
+      { title: 'Senior Software Engineer', subtitle: 'Northwind Payments Ltd' },
+      { title: 'Growth Wizard', subtitle: 'Tidepool' },
+      { title: 'Junior Developer', subtitle: 'Harbor Health Inc.' },
+    ])
+  })
+
+  it('joins a title that wraps beside its dates', () => {
+    const resume = parseResume(
+      lines(
+        NAME,
+        heading('EDUCATION'),
+        ['Master of Science in Civil Engineering, Transport and the Planning of', { bold: true, aside: 'Sep 2012 – Jul 2014' }],
+        ['Large Cities', { bold: true, gap: 12 }],
+        'University of Bologna',
+      ),
+    )
+    expect(entries(resume, 'Education')).toMatchObject([
+      { title: 'Master of Science in Civil Engineering, Transport and the Planning of Large Cities', subtitle: 'University of Bologna', date: 'Sep 2012 – Jul 2014' },
+    ])
+  })
+
+  it('keeps separate lines of prose as separate bullets, and joins the ones that wrapped', () => {
+    const resume = parseResume(
+      lines(
+        NAME,
+        heading('EXPERIENCE'),
+        ['Engineer', { bold: true, aside: 'Mar 2021 – Present' }],
+        'Acme S.p.A.',
+        full('• Designed the ledger service that settles four million payments a day with no'),
+        ['data loss.', { x: 60 }],
+        '• Mentored four engineers.',
+      ),
+    )
+    expect(texts(entries(resume, 'Experience')[0])).toEqual([
+      'Designed the ledger service that settles four million payments a day with no data loss.',
+      'Mentored four engineers.',
+    ])
+  })
+
+  it('reads a field from its label, as Europass resumes print it', () => {
+    const resume = parseResume(
+      lines(
+        NAME,
+        heading('ESPERIENZA LAVORATIVA'),
+        ['Date', { aside: '03/2019 – 05/2021' }],
+        ['Lavoro o posizione ricoperti', { aside: 'Responsabile marketing' }],
+        ['Nome e indirizzo del datore di lavoro', { aside: 'Verdeluce S.r.l., Bologna' }],
+        ['Date', { aside: '01/2016 – 02/2019' }],
+        ['Lavoro o posizione ricoperti', { aside: 'Addetta alla comunicazione' }],
+        ['Nome e indirizzo del datore di lavoro', { aside: 'Casa Editrice Lume, Modena' }],
+      ),
+    )
+    expect(entries(resume, 'Esperienza lavorativa')).toMatchObject([
+      { title: 'Responsabile marketing', subtitle: 'Verdeluce S.r.l.', date: '03/2019 – 05/2021', location: 'Bologna' },
+      { title: 'Addetta alla comunicazione', subtitle: 'Casa Editrice Lume', date: '01/2016 – 02/2019', location: 'Modena' },
+    ])
+  })
+
+  it('keeps a bullet list a list, dates included', () => {
+    const resume = parseResume(lines(NAME, heading('CERTIFICATIONS'), '• AWS Certified Developer – Associate (2022)', '• Certified Kubernetes Administrator (2021)'))
+    expect(resume.sections[0]?.blocks).toMatchObject([
+      { type: 'list', items: [{ text: 'AWS Certified Developer – Associate (2022)' }, { text: 'Certified Kubernetes Administrator (2021)' }] },
+    ])
+  })
+
+  it('copes with a list too long to pass around as arguments', () => {
+    const words = Array.from({ length: 200 }, (_, index) => `Skill${index}`).join(', ')
+    const resume = parseResume(lines(NAME, heading('SKILLS'), ...Array.from({ length: 5 }, () => full(words))))
+    expect(resume.sections.flatMap((section) => section.blocks).flatMap(texts).length).toBeGreaterThan(900)
+  })
+})

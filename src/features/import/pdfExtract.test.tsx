@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { Document, Page, renderToBuffer, Text, View } from '@react-pdf/renderer'
+import { Document, Link, Page, renderToBuffer, Text, View } from '@react-pdf/renderer'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { extractTextLines } from './pdfExtract'
@@ -44,5 +44,17 @@ describe('extractTextLines', () => {
       '• Cut load times by 30%',
       'Italian',
     ])
+  })
+  it('keeps the address behind a link', async () => {
+    const buffer = await renderToBuffer(
+      <Document>
+        <Page size="A4" style={{ padding: 40, fontSize: 10 }}>
+          <Text>Giulia Rossi</Text>
+          <Link src="https://github.com/giulia-rossi">GitHub</Link>
+        </Page>
+      </Document>,
+    )
+    const lines = await extractTextLines(pdfjs, new Uint8Array(buffer))
+    expect(lines.map((line) => line.cells[0]!.runs[0]!.link)).toEqual([undefined, 'https://github.com/giulia-rossi'])
   })
 })

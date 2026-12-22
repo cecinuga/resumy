@@ -86,7 +86,7 @@ Once you've opened Resumy, it works without an internet connection too, uploadin
 
 - Resumy reads PDFs that contain real text, like the ones exported from Word, Google Docs or another resume builder. A scanned or photographed resume is just a picture, so there's nothing to read: start from scratch instead.
 - Section headings are recognized in English, Italian, Spanish, French and German.
-- Resumes with two columns or unusual layouts may need some tidying after the import. Resumy marks the entries that look misread; give everything a quick read before you download.
+- Sidebars, two columns, dates in the margin and icons are fine. A PDF doesn't say which text is a job title and which is a company, so Resumy works it out from the layout, and with an unusual design it can still guess wrong. It marks the entries that look misread; give everything a quick read before you download.
 
 ## Feedback and contributing
 
