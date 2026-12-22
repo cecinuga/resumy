@@ -57,6 +57,8 @@ Recruiters don't see this number: there is no score that all companies share. Ev
 
 Press **Download PDF** in the top right corner. The file is named after you, ready to attach to an application. Web addresses and emails in it, from your contact details to a link in a bullet, are clickable.
 
+The PDF is made for hiring software as much as for people: dates and places sit right next to the job they belong to, so they aren't mistaken for a second column, and characters pasted from the web or Word are replaced with the plain ones a search looks for.
+
 ## Your resume stays with you
 
 - **Nothing is uploaded.** Your PDF is read, your new one is created, and your ATS score is calculated inside your browser. The job ad you paste stays there too.

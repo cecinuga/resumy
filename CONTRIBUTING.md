@@ -50,6 +50,10 @@ src/
 ```
 
 - **One model, two renderers.** Templates are plain data (`features/resume/design/templates.ts`). The editable sheet and the PDF read the same resolved sizes and colors, so the preview matches the download.
+- **The PDF is written for hiring software (ATS) first.** An ATS starts from the text it can extract from the file, so three things must hold:
+  - *One column.* Nothing sits at the right margin: extractors such as Poppler and pdfminer take a right-hand block for a second column and read the dates apart from their job.
+  - *Every glyph knows its character.* Call `loadPdfFonts` before rendering a `ResumeDocument`; its comment explains what breaks otherwise.
+  - *Plain characters.* `printableResume` replaces the no-break hyphens, zero-width spaces and ligatures that come with pasted text.
 - **State** lives in a reducer with an undo history. New ids are created outside the reducer, which keeps it pure. Drag and drop previews moves locally and commits a single action on drop.
 - **Heavy code loads on demand:** pdf.js loads when you upload, react-pdf when you download, and the editor when you open it.
 - **Installable and offline.** `public/manifest.json` makes Resumy installable; its icons are drawn from `public/favicon.svg`. [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) generates the service worker at build time (see `vite.config.ts`). It precaches the whole app, pdf.js, react-pdf and the Latin font files included, so uploads and downloads work offline. A new version waits until the person chooses to reload (`src/app/serviceWorker.ts`). The service worker only exists in production builds: try it with `npm run build && npm run preview`.

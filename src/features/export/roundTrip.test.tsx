@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { renderToBuffer } from '@react-pdf/renderer'
 import path from 'node:path'
+import { inflateSync } from 'node:zlib'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { sampleDesign, sampleResume } from '../../test/sampleResume'
@@ -10,7 +11,7 @@ import { embedResume, readEmbeddedResume } from '../resume/model/embed'
 import { printableResume } from '../resume/model/printable'
 import { extractTextLines } from '../import/pdfExtract'
 import type { Resume } from '../resume/model/types'
-import { registerPdfFonts } from './pdfFonts'
+import { loadPdfFonts, registerPdfFonts } from './pdfFonts'
 import { ResumeDocument } from './ResumeDocument'
 
 beforeAll(async () => {
@@ -20,14 +21,37 @@ beforeAll(async () => {
   registerPdfFonts((fileName, packageName) => path.resolve('node_modules/@fontsource', packageName, 'files', fileName))
 })
 
+async function render(resume: Resume) {
+  await loadPdfFonts(resume)
+  return renderToBuffer(<ResumeDocument resume={resume} />)
+}
+
 async function renderAndRead(resume: Resume) {
-  const buffer = await renderToBuffer(<ResumeDocument resume={resume} />)
-  return extractTextLines(pdfjs, new Uint8Array(buffer))
+  return extractTextLines(pdfjs, new Uint8Array(await render(resume)))
+}
+
+/** The text of each page exactly as the PDF stores it, before any clean-up by the importer. */
+async function renderAndReadPages(resume: Resume) {
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await render(resume)) }).promise
+  const pages: string[] = []
+  for (let number = 1; number <= pdf.numPages; number += 1) {
+    const { items } = await (await pdf.getPage(number)).getTextContent()
+    pages.push(items.map((item) => ('str' in item ? item.str + (item.hasEOL ? '\n' : '') : '')).join(''))
+  }
+  return pages
+}
+
+/** The tables that turn the glyphs of each font back into characters: all that text extractors have to go by. */
+function characterTables(pdf: Buffer) {
+  const streams = pdf.toString('latin1').matchAll(/\/Filter \/FlateDecode\n>>\nstream\n([\s\S]*?)\nendstream/g)
+  return Array.from(streams, ([, data = '']) => inflateSync(Buffer.from(data, 'latin1')).toString('latin1')).filter((stream) =>
+    stream.includes('beginbfrange'),
+  )
 }
 
 /** The PDF as Resumy exports it: rendered, with the resume stored inside. */
 async function exportPdf(resume: Resume, printed: Resume = resume) {
-  return embedResume(new Uint8Array(await renderToBuffer(<ResumeDocument resume={printed} />)), resume)
+  return embedResume(new Uint8Array(await render(printed)), resume)
 }
 
 /** The resume restored from a PDF, if the PDF still prints what was stored. */
@@ -39,7 +63,7 @@ async function restore(pdf: Uint8Array) {
 
 /** The addresses the links on the first page open, in reading order. */
 async function renderLinks(resume: Resume) {
-  const buffer = await renderToBuffer(<ResumeDocument resume={resume} />)
+  const buffer = await render(resume)
   const page = await (await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise).getPage(1)
   const annotations = (await page.getAnnotations()) as { subtype: string; url?: string }[]
   return annotations.filter((annotation) => annotation.subtype === 'Link').map((annotation) => annotation.url)
@@ -213,11 +237,86 @@ describe('exported PDF', () => {
   )
 
   it('declares the language the resume is written in, for screen readers', async () => {
-    const english = Buffer.from(await renderToBuffer(<ResumeDocument resume={sampleResume()} />)).toString('latin1')
+    const english = Buffer.from(await render(sampleResume())).toString('latin1')
     expect(english).toContain('/Lang (en)')
     const italian = sampleResume()
     italian.sections = [createSection('Profilo', [createTextBlock('Sviluppatrice con esperienza nella progettazione di interfacce per la banca e per il settore pubblico.')])]
-    expect(Buffer.from(await renderToBuffer(<ResumeDocument resume={italian} />)).toString('latin1')).toContain('/Lang (it)')
+    expect(Buffer.from(await render(italian)).toString('latin1')).toContain('/Lang (it)')
+  })
+
+  describe('as hiring software reads it', () => {
+    const templates = ['professional', 'classic', 'modern', 'compact', 'elegant'] as const
+    const fonts = ['source-sans', 'inter', 'nunito-sans', 'source-serif', 'eb-garamond'] as const
+
+    it.each(templates)('keeps dates and places in the text of their job, never in a second column (%s)', async (template) => {
+      const lines = await renderAndRead(sampleResume({ template }))
+      // A wide gap inside a line is what text extractors take for the edge of a column.
+      expect(lines.filter((line) => line.segments.length > 1).map((line) => line.text)).toEqual([])
+
+      const text = lines.map((line) => line.text).join('\n')
+      expect(text).toContain(
+        template === 'elegant'
+          ? 'Senior Frontend Engineer\nFintech Labs\nMar 2021 – Present · Milan, Italy\n• Led'
+          : 'Senior Frontend Engineer · Mar 2021 – Present\nFintech Labs · Milan, Italy\n• Led',
+      )
+    })
+
+    it('moves a date that does not fit after a long title to the next line, whole', async () => {
+      const resume = sampleResume({ template: 'classic' })
+      const title = 'Junior Web Developer and Technical Support Specialist for Enterprise Customers'
+      resume.sections = [createSection('Experience', [createEntry({ title, subtitle: 'Acme', date: 'September 2014 – December 2016' }, [])])]
+      const lines = (await renderAndRead(resume)).map((line) => line.text)
+      expect(lines.slice(-3)).toEqual([`${title} ·`, 'September 2014 – December 2016', 'Acme'])
+    })
+
+    // The second PDF matters: the fonts stay loaded between downloads (see loadPdfFonts).
+    it.each(fonts)('stores every character as typed, in the next PDF too (%s)', async (font) => {
+      // Characters drawn from the glyphs of others: ":" from two ".", "é" from "e".
+      const first = createEmptyResume({ ...sampleDesign, font })
+      first.basics.headline = 'Stack:'
+      first.sections = [createSection('Città: è é à ñ ü ç; …', [createTextBlock('Stack: è é à ñ ü ç ½; … ! ? “ « » ÷ ±')])]
+      await render(first)
+
+      const typed = 'Node.js, C++ -> Go & .NET (24/7) – it’s 38% “faster” @ scale; back-office, d’Aosta'
+      const second = createEmptyResume({ ...sampleDesign, font })
+      // A one-word headline, so the first space of the regular font is one of the separators'.
+      second.basics = { ...second.basics, headline: 'Developer', email: 'jane.doe@example.com', phone: '+39 333 123 4567' }
+      second.sections = [createSection('Node.js & co.', [createEntry({ title: typed, subtitle: 'Acme', date: 'Mar 2021 – Present' }, [typed])])]
+      const tables = characterTables(await render(second))
+      expect(tables).toHaveLength(2)
+      for (const table of tables) {
+        expect(table, 'a glyph without a character').not.toContain('<>')
+        expect(table, 'a no-break space').not.toContain('<00a0>')
+      }
+
+      const [text = ''] = await renderAndReadPages(second)
+
+      expect(text).toContain('jane.doe@example.com · +39 333 123 4567')
+      expect(text).toContain('Node.js & co.')
+      expect(text).toContain('Mar 2021 – Present')
+      expect(text.replace(/\s*\n/g, ' ').split(typed)).toHaveLength(3)
+    })
+
+    it('prints pasted look-alikes as plain characters', async () => {
+      const resume = sampleResume()
+      // The zero-width and thin spaces here used to fail the whole PDF.
+      resume.sections = [createSection('Summary', [createTextBlock('Built\u00a0\ufb01ntech back\u2011office tools:\u200b five\u2009years of Kuber\u00adnetes.\ufeff')])]
+      expect((await renderAndReadPages(resume)).join('\n')).toContain('Built fintech back-office tools: five years of Kubernetes.')
+    })
+
+    it('never leaves a heading alone at the end of a page', async () => {
+      const resume = sampleResume()
+      const education = resume.sections[2]!
+      const lastLines: (string | undefined)[] = []
+      // Pushes the heading down line by line, past the end of the first page.
+      for (let count = 30; count <= 36; count += 1) {
+        resume.sections = [createSection('Awards', [createListBlock(Array.from({ length: count }, (_, index) => `Award ${index + 1}`))]), education]
+        const pages = await renderAndReadPages(resume)
+        lastLines.push(...pages.map((page) => page.trim().split('\n').at(-1)))
+      }
+      expect(lastLines).toContain('• Award 36')
+      expect(lastLines).not.toContain('Education')
+    })
   })
 
   it('renders sparse resumes without stray text nodes', async () => {
@@ -225,7 +324,7 @@ describe('exported PDF', () => {
     const resume = createEmptyResume(sampleDesign)
     resume.sections = [createSection('Experience', [createEntry({ title: 'Engineer' }, ['Built things'])])]
     for (const template of ['professional', 'elegant'] as const) {
-      await renderToBuffer(<ResumeDocument resume={{ ...resume, design: { ...sampleDesign, template } }} />)
+      await render({ ...resume, design: { ...sampleDesign, template } })
     }
     expect(warn.mock.calls.flat().join('\n')).not.toContain('string child')
   })

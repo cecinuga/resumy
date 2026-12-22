@@ -43,10 +43,10 @@ interface SectionEditorProps {
   section: Section
   /** Position among all sections, hidden ones included (to undo a removal). */
   index: number
-  datesRight: boolean
+  datesBeside: boolean
 }
 
-export const SectionEditor = memo(function SectionEditor({ section, index, datesRight }: SectionEditorProps) {
+export const SectionEditor = memo(function SectionEditor({ section, index, datesBeside }: SectionEditorProps) {
   const { dispatch } = useResumeActions()
   const toast = useToast()
   const title = section.title.trim() || 'Untitled section'
@@ -114,7 +114,7 @@ export const SectionEditor = memo(function SectionEditor({ section, index, dates
       <div {...zone} className={styles.dropZone}>
         <SortableContext items={blockIds} strategy={verticalListSortingStrategy}>
           {section.blocks.map((block, index) => (
-            <SortableBlock key={block.id} block={block} index={index} sectionId={section.id} datesRight={datesRight} />
+            <SortableBlock key={block.id} block={block} index={index} sectionId={section.id} datesBeside={datesBeside} />
           ))}
         </SortableContext>
         {section.blocks.length === 0 && <p className={styles.emptyHint}>Empty section: add something or drag content here.</p>}
@@ -133,10 +133,10 @@ interface SortableBlockProps {
   block: Block
   index: number
   sectionId: string
-  datesRight: boolean
+  datesBeside: boolean
 }
 
-const SortableBlock = memo(function SortableBlock({ block, index, sectionId, datesRight }: SortableBlockProps) {
+const SortableBlock = memo(function SortableBlock({ block, index, sectionId, datesBeside }: SortableBlockProps) {
   const { dispatch } = useResumeActions()
   const toast = useToast()
   const label = describeBlock(block)
@@ -160,7 +160,7 @@ const SortableBlock = memo(function SortableBlock({ block, index, sectionId, dat
           <Trash2 aria-hidden />
         </button>
       </div>
-      <BlockEditor block={block} datesRight={datesRight} />
+      <BlockEditor block={block} datesBeside={datesBeside} />
     </div>
   )
 })
